@@ -74,3 +74,24 @@ def torch2share(param, share_type, dtype):
         return ReplicatedSecretSharing([RingTensor(param[0], dtype), RingTensor(param[1], dtype)])
     else:
         raise ValueError("Unknown share type!")
+
+
+def img2col_for_conv1d(img, k_size: int, stride: int):
+    """Tensor deformation method for Conv1d layers.
+
+    Calling ``img.item.img2col_1d(k_size, stride)`` transforms the 1D
+    input into column form so that the convolution can be computed as a
+    single matrix multiplication.
+
+    Args:
+        img (RingTensor or AdditiveSecretSharing or ReplicatedSecretSharing):
+            Input tensor of shape (B, C, L).
+        k_size: kernel size.
+        stride: convolution stride.
+
+    Returns:
+        RingTensor / ArithmeticSecretSharing / ReplicatedSecretSharing:
+        Column tensor of shape (B, C*k_size, L_out).
+    """
+    col, batch, out_size, _ = img.item.img2col_1d(k_size, stride)
+    return img.__class__(col.reshape((batch, -1, out_size)))

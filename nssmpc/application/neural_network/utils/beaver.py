@@ -65,7 +65,12 @@ def gen_mat_beaver(
         mat_beaver_lists = [[] for _ in range(num_of_party)]
 
     def hook_fn(module, input, output):
-        if isinstance(module, torch.nn.modules.conv.Conv2d):
+        if isinstance(module, torch.nn.modules.conv.Conv1d):
+            result = _generate_beaver_for_conv1d(
+                input[0], module.weight, module.padding[0], module.stride[0],
+                num_of_triples, generator
+            )
+        elif isinstance(module, torch.nn.modules.conv.Conv2d):
             result = _generate_beaver_for_conv(
                 input[0], module.weight, module.padding[0], module.stride[0],
                 num_of_triples, generator
@@ -105,6 +110,16 @@ def gen_mat_beaver(
 
     if not save:
         return mat_beaver_lists
+
+
+def _generate_beaver_for_conv1d(x, kernel, padding, stride, num_of_triples, generator):
+    """Generate MatmulTriples for Conv1d layers."""
+    B, C, L = x.shape
+    Cout, Cin, K = kernel.shape
+    L_out = (L + 2 * padding - K) // stride + 1
+    im2col_shape = (B, Cin * K, L_out)
+    reshaped_kernel_size = (Cin * K, Cout)
+    return generator(num_of_triples, im2col_shape, reshaped_kernel_size)
 
 
 def _generate_beaver_for_conv(x, kernel, padding, stride, num_of_triples, generator):

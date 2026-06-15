@@ -8,7 +8,7 @@ The version of regular expression
 import re
 
 name = '_SecLayers'
-layers = "Conv2d|MaxPool2d|ReLU|Linear|AdaptiveAvgPool2d|AvgPool2d|BatchNorm2d|Embedding|Dropout|Softmax|Tanh|GELU|LayerNorm"
+layers = "Conv1d|Conv2d|MaxPool2d|ReLU|Linear|AdaptiveAvgPool2d|AvgPool2d|BatchNorm2d|Embedding|Dropout|Softmax|Tanh|GELU|LayerNorm"
 
 
 def _sec_format(filepath):

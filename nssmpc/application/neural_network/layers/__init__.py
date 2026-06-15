@@ -4,7 +4,7 @@
 
 from .activation import SecSoftmax, SecReLU, SecGELU, SecTanh
 from .batchnorm import SecBatchNorm2d
-from .conv import SecConv2d
+from .conv import SecConv1d, SecConv2d
 from .dropout import SecDropout
 from .linear import SecLinear
 from .normalization import SecLayerNorm
@@ -12,4 +12,4 @@ from .pooling import SecAvgPool2d, SecAdaptiveAvgPool2d, SecMaxPool2d
 from .sparse import SecEmbedding
 
 __all__ = ["SecLinear", "SecLayerNorm", "SecBatchNorm2d", "SecSoftmax", "SecReLU", "SecGELU", "SecTanh", "SecEmbedding",
-           "SecAvgPool2d", "SecAdaptiveAvgPool2d", "SecMaxPool2d", "SecConv2d", "SecDropout"]
+           "SecAvgPool2d", "SecAdaptiveAvgPool2d", "SecMaxPool2d", "SecConv1d", "SecConv2d", "SecDropout"]

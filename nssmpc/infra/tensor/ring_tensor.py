@@ -1452,6 +1452,32 @@ class RingTensor(object):
 
         return col, batch, out_size, channel
 
+    def img2col_1d(self, k_size: int, stride: int):
+        """
+        Img2Col for Conv1d: (B, C, L) → (B, C*K, L_out).
+
+        Uses PyTorch's unfold along the length dimension to reshape the input
+        into column form so that a 1D convolution can be computed as a single
+        matrix multiplication.
+
+        Args:
+            k_size: kernel size.
+            stride: convolution stride.
+
+        Returns:
+            tuple: (col, batch, out_len, channels) where col has shape
+                   (batch, channels * k_size, out_len).
+        """
+        img = self.tensor
+        batch, channel, length = img.shape
+        out_len = (length - k_size) // stride + 1
+        unfolded = img.unfold(2, k_size, stride)                # (B, C, L_out, K)
+        col = unfolded.permute(0, 1, 3, 2).contiguous()        # (B, C, K, L_out)
+        col = col.view(batch, channel * k_size, out_len)       # (B, C*K, L_out)
+        col = self.__class__(col, dtype=self.dtype, device=self.device)
+
+        return col, batch, out_len, channel
+
     def repeat_interleave(self, repeats, dim):
         """
         Repeat elements of the input RingTensor along a specified dimension.

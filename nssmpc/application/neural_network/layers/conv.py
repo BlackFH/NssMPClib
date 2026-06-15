@@ -11,8 +11,44 @@ import math
 
 import torch
 
-from nssmpc.application.neural_network.functional.functional import img2col_for_conv, torch2share
+from nssmpc.application.neural_network.functional.functional import img2col_for_conv, img2col_for_conv1d, torch2share
 from nssmpc.config import DEVICE
+
+
+class SecConv1d(torch.nn.Module):
+    """
+    Secure 1D convolution.
+
+    Based on the same ``img2col + MatMul`` principle as ``SecConv2d``.
+    """
+
+    def __init__(self, in_channel, out_channel, kernel_size, stride=1, padding=0, device=DEVICE):
+        super(SecConv1d, self).__init__()
+        self.weight = torch.nn.Parameter(
+            torch.zeros([out_channel, in_channel, kernel_size], dtype=torch.int64),
+            requires_grad=False)
+        self.stride = stride
+        self.padding = padding
+        self.bias = torch.nn.Parameter(torch.zeros(out_channel, dtype=torch.int64), requires_grad=False)
+        self.device = device
+
+    def forward(self, x):
+        weight = torch2share(self.weight, x.__class__, x.dtype)
+        kN, kC, ksize = weight.shape
+
+        if self.padding > 0:
+            p = self.padding
+            x = x.pad((p, p), mode="constant", value=0)
+
+        x = img2col_for_conv1d(x, ksize, self.stride)   # (B, C*K, L_out)
+        x = x.transpose(1, 2)                             # (B, L_out, C*K)
+
+        weight = weight.reshape(kN, kC * ksize).T         # (C*K, Cout)
+        output = x @ weight                                # matmul
+
+        bias = torch2share(self.bias, x.__class__, x.dtype)
+        output = output + bias
+        return output.transpose(1, 2)                      # (B, Cout, L_out)
 
 
 class SecConv2d(torch.nn.Module):
