@@ -13,6 +13,7 @@ import torch
 
 from nssmpc.application.neural_network.functional.functional import img2col_for_conv, img2col_for_conv1d, torch2share
 from nssmpc.config import DEVICE
+from nssmpc.infra.tensor import RingTensor
 
 
 class SecConv1d(torch.nn.Module):

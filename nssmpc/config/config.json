@@ -6,7 +6,7 @@
   "DEVICE": "cuda",
   "DEBUG_LEVEL": 2,
   "DTYPE": "float",
-  "SCALE_BIT": 8,
+  "SCALE_BIT": 12,
   "EXP_ITER": 8,
   "GELU_TABLE_BIT": 6,
   "TANH_TABLE_BIT": 7,
